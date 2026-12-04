@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyHub</title>
+  <input id="loginPassword" type="password"
+  placeholder="Password" required>
+
+<label class="password-toggle">
+  <input type="checkbox"
+    onchange="togglePassword('loginPassword', this)">
+  Show Password
+</label>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f3f6fb;
+  color: #1e293b;
+  min-height: 100vh;
+}
+
+header {
+  background: #4f46e5;
+  color: white;
+  padding: 20px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: bold;
+}
+password-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0 12px;
+  font-size: 14px;
+  color: #475569;
+  cursor: pointer;
+header button {
+  background: white;
+  color: #4f46e5;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.auth-box {
+  max-width: 420px;
+  margin: 70px auto;
+  background: white;
+  padding: 35px;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px #0001;
+}
+
+.auth-box h2 {
+  margin-bottom: 10px;
+}
+
+.auth-box p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.primary {
+  width: 100%;
+  background: #4f46e5;
+  color: white;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  margin-top: 12px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.primary:hover {
+  background: #4338ca;
+}
+
+.switch {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.switch a {
+  color: #4f46e5;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.message {
+  color: #dc2626;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.welcome {
+  margin-bottom: 25px;
+}
+
+.welcome h1 {
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  color: #64748b;
+}
+
+.search {
+  margin: 20px 0;
+  max-width: 500px;
+}
+
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.subject-card {
+  background: white;
+  padding: 24px;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px #0001;
+  transition: transform 0.2s;
+  border-top: 4px solid #4f46e5;
+}
+
+.subject-card:hover {
+  transform: translateY(-5px);
+}
+
+.subject-card h3 {
+  margin-bottom: 12px;
+  color: #4f46e5;
+}
+
+.subject-card p {
+  line-height: 1.6;
+  color: #475569;
+}
+
+.subject-card button {
+  margin-top: 15px;
+  background: #eef2ff;
+  color: #4f46e5;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.subject-card button:hover {
+  background: #e0e7ff;
+}
+
+.hidden {
+  display: none;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #64748b;
+}
+
+@media(max-width:600px) {
+  header {
+    padding: 18px 5%;
+  }
+
+  .container {
+    margin: 20px auto;
+  }
+
+  .auth-box {
+    margin: 30px auto;
+    padding: 25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">📚 StudyHub</div>
+  <button id="logoutBtn" class="hidden" onclick="logout()">
+    Logout
+  </button>
+</header>
+
+<!-- LOGIN -->
+<section id="loginPage" class="auth-box">
+  <h2>Welcome to StudyHub</h2>
+  <p>Login to explore your subjects.</p>
+
+  <form onsubmit="login(event)">
+    <input id="loginEmail" type="email"
+      placeholder="Email address" required>
+
+    <input id="loginPassword" type="password"
+      placeholder="Password" required>
+
+    <button class="primary" type="submit">Login</button>
+  </form>
+
+  <div id="loginMessage" class="message"></div>
+
+  <div class="switch">
+    Don't have an account?
+    <a onclick="showRegister()">Create account</a>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section id="registerPage" class="auth-box hidden">
+  <h2>Create your account</h2>
+  <p>Join StudyHub and start learning.</p>
+
+  <form onsubmit="register(event)">
+    <input id="registerName" type="text"
+      placeholder="Full name" required>
+
+    <input id="registerEmail" type="email"
+      placeholder="Email address" required>
+
+    <input id="registerPassword" type="password"
+      placeholder="Create password (minimum 6 characters)"
+      minlength="6" required>
+
+    <button class="primary" type="submit">
+      Create Account
+    </button>
+  </form>
+
+  <div id="registerMessage" class="message"></div>
+
+  <div class="switch">
+    Already have an account?
+    <a onclick="showLogin()">Login</a>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<main id="dashboard" class="container hidden">
+
+  <div class="welcome">
+    <h1 id="welcomeName">Welcome to StudyHub!</h1>
+    <p>Choose a subject below to learn and explore.</p>
+  </div>
+
+  <input class="search" id="searchSubject"
+    type="text" placeholder="🔎 Search a subject..."
+    oninput="searchSubjects()">
+
+  <div id="subjectGrid" class="subject-grid"></div>
+
+</main>
+
+<!-- SUBJECT DETAILS -->
+<section id="subjectDetails" class="container hidden">
+  <button onclick="backToDashboard()"
+    class="primary" style="max-width:180px">
+    ← Back to Subjects
+  </button>
+
+  <div id="detailsContent"
+    class="subject-card" style="margin-top:20px">
+  </div>
+</section>
+
+<footer>
+  StudyHub © 2026 | Learn something new every day.
+</footer>
+
+<script>
+
+// DEMO ACCOUNTS: stored in memory only
+const accounts = [];
+
+let currentUser = null;
+
+// SUBJECT DATA
+const subjects = [
+  {
+    name: "Mathematics",
+    icon: "📐",
+    explanation:
+      "Mathematics is the study of numbers, quantities, patterns, " +
+      "equations, shapes and logical reasoning.",
+    topics: [
+      "Algebra: Understanding variables and equations.",
+      "Geometry: Exploring shapes, angles and measurements.",
+      "Statistics: Organizing and interpreting data.",
+      "Probability: Understanding the chance of events."
+    ]
+  },
+  {
+    name: "Science",
+    icon: "🔬",
+    explanation:
+      "Science studies the natural world through observation, " +
+      "experiments, evidence and logical explanations.",
+    topics: [
+      "Biology: Study of living organisms.",
+      "Chemistry: Study of substances and their properties.",
+      "Physics: Study of energy, forces and motion.",
+      "Earth Science: Study of Earth and its systems."
+    ]
+  },
+  {
+    name: "English",
+    icon: "📖",
+    explanation:
+      "English develops reading, writing, speaking, listening " +
+      "and communication skills.",
+    topics: [
+      "Grammar: Rules for organizing language.",
+      "Vocabulary: Learning words and meanings.",
+      "Reading: Understanding texts and ideas.",
+      "Writing: Expressing ideas clearly."
+    ]
+  },
+  {
+    name: "Filipino",
+    icon: "🇵🇭",
+    explanation:
+      "Filipino explores language, communication, literature " +
+      "and culture in the Philippines.",
+    topics: [
+      "Gramatika: Mga tuntunin sa wika.",
+      "Panitikan: Mga akdang pampanitikan.",
+      "Pag-unawa: Pagbibigay-kahulugan sa teksto.",
+      "Pagsulat: Pagpapahayag ng ideya."
+    ]
+  },
+  {
+    name: "History",
+    icon: "🏛️",
+    explanation:
+      "History studies past events, societies, people and " +
+      "how they shaped the present.",
+    topics: [
+      "Ancient civilizations.",
+      "Historical events and timelines.",
+      "Culture and society.",
+      "Historical sources and evidence."
+    ]
+  },
+  {
+    name: "ICT",
+    icon: "💻",
+    explanation:
+      "Information and Communications Technology teaches " +
+      "computer systems, digital tools and technology skills.",
+    topics: [
+      "Computer hardware and software.",
+      "Internet and digital communication.",
+      "Basic programming.",
+      "Digital safety and responsibility."
+    ]
+  },
+  {
+    name: "Araling Panlipunan",
+    icon: "🌏",
+    explanation:
+      "Araling Panlipunan explores society, geography, " +
+      "economics, history and citizenship.",
+    topics: [
+      "Heograpiya.",
+      "Kasaysayan.",
+      "Ekonomiks.",
+      "Pagkamamamayan."
+    ]
+  },
+  {
+    name: "Arts",
+    icon: "🎨",
+    explanation:
+      "Arts explores creativity, design, visual expression " +
+      "and different artistic techniques.",
+    topics: [
+      "Drawing and painting.",
+      "Color theory.",
+      "Design principles.",
+      "Art appreciation."
+    ]
+  },
+  {
+    name: "Music",
+    icon: "🎵",
+    explanation:
+      "Music studies rhythm, melody, harmony, instruments " +
+      "and musical expression.",
+    topics: [
+      "Rhythm and beat.",
+      "Melody and harmony.",
+      "Musical instruments.",
+      "Music appreciation."
+    ]
+  },
+  {
+    name: "Physical Education",
+    icon: "⚽",
+    explanation:
+      "Physical Education develops movement skills, " +
+      "coordination, teamwork and healthy activity habits.",
+    topics: [
+      "Movement skills.",
+      "Teamwork and sportsmanship.",
+      "Physical activity.",
+      "Health and fitness concepts."
+    ]
+  }
+];
+
+// SHOW LOGIN
+function showLogin() {
+  loginPage.classList.remove("hidden");
+  registerPage.classList.add("hidden");
+  dashboard.classList.add("hidden");
+  subjectDetails.classList.add("hidden");
+  logoutBtn.classList.add("hidden");
+}
+  // SHOW / HIDE PASSWORD
+function togglePassword(inputId, checkbox) {
+  const passwordInput = document.getElementById(inputId);
+
+  passwordInput.type = checkbox.checked
+    ? "text"
+    : "password";
+}
+
+// SHOW REGISTER
+function showRegister() {
+  loginPage.classList.add("hidden");
+  registerPage.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+  subjectDetails.classList.add("hidden");
+}
+
+// REGISTER
+function register(event) {
+  event.preventDefault();
+
+  const name = registerName.value.trim();
+  const email = registerEmail.value.trim().toLowerCase();
+  const password = registerPassword.value;
+
+  const message = registerMessage;
+
+  if (accounts.some(account => account.email === email)) {
+    message.textContent = "This email already has an account.";
+    return;
+  }
+
+  accounts.push({ name, email, username, password });
+
+  message.style.color = "green";
+  message.textContent = "Account created! You can now login.";
+
+  registerName.value = "";
+  registerEmail.value = "";
+  registerPassword.value = "";
+
+  setTimeout(showLogin, 1000);
+}
+
+// LOGIN
+function login(event) {
+  event.preventDefault();
+
+  const email = loginEmail.value.trim().toLowerCase();
+  const password = loginPassword.value;
+
+  const account = accounts.find(
+    user => user.email === email && user.password === password
+  );
+
+  if (!account) {
+    loginMessage.textContent =
+      "Account not found or incorrect password. Register first.";
+    return;
+  }
+
+  currentUser = account;
+  loginMessage.textContent = "";
+
+  openDashboard();
+}
+
+// DASHBOARD
+function openDashboard() {
+  loginPage.classList.add("hidden");
+  registerPage.classList.add("hidden");
+  subjectDetails.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  logoutBtn.classList.remove("hidden");
+
+  welcomeName.textContent =
+    "Welcome, " + currentUser.name + "! 🎓";
+
+  displaySubjects(subjects);
+}
+
+// DISPLAY SUBJECTS
+function displaySubjects(list) {
+  subjectGrid.innerHTML = "";
+
+  list.forEach((subject, index) => {
+    const card = document.createElement("div");
+    card.className = "subject-card";
+
+    const title = document.createElement("h3");
+    title.textContent = subject.icon + " " + subject.name;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = subject.explanation;
+
+    const button = document.createElement("button");
+    button.textContent = "Open Subject";
+    button.onclick = () => openSubject(index);
+
+    card.append(title, paragraph, button);
+    subjectGrid.appendChild(card);
+  });
+}
+
+// OPEN SUBJECT
+function openSubject(index) {
+  const subject = subjects[index];
+
+  dashboard.classList.add("hidden");
+  subjectDetails.classList.remove("hidden");
+
+  detailsContent.innerHTML = "";
+
+  const title = document.createElement("h2");
+  title.textContent = subject.icon + " " + subject.name;
+
+  const explanation = document.createElement("p");
+  explanation.textContent = subject.explanation;
+  explanation.style.margin = "15px 0";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Topics to Study";
+
+  const list = document.createElement("ul");
+  list.style.margin = "15px 0 0 20px";
+
+  subject.topics.forEach(topic => {
+    const item = document.createElement("li");
+    item.textContent = topic;
+    item.style.marginBottom = "12px";
+    list.appendChild(item);
+  });
+
+  detailsContent.append(title, explanation, heading, list);
+}
+
+// SEARCH
+function searchSubjects() {
+  const query = searchSubject.value.toLowerCase();
+
+  const filtered = subjects.filter(subject =>
+    subject.name.toLowerCase().includes(query) ||
+    subject.explanation.toLowerCase().includes(query)
+  );
+
+  displaySubjects(filtered);
+}
+
+// BACK
+function backToDashboard() {
+  subjectDetails.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+}
+
+// LOGOUT
+function logout() {
+  currentUser = null;
+
+  loginEmail.value = "";
+  loginPassword.value = "";
+
+  showLogin();
+}
+
+// START
+showLogin();
+
+</script>
+</body>
+</html>
